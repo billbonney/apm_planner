@@ -151,6 +151,14 @@ private:
     bool decodeData(const mavlink_message_t &mavlinkMessage, QList<NameValuePair> &NameValuePairList);
 
     /**
+     * @brief isVehicleHeartbeat - checks if a HEARTBEAT was sent by the vehicle (and not by
+     *        a ground station or a peripheral component).
+     * @param NameValuePairList - input data of a tlog HEARTBEAT message
+     * @return - true if the heartbeat may be used for MODE and mav type detection
+     */
+    static bool isVehicleHeartbeat(const QList<NameValuePair> &NameValuePairList);
+
+    /**
      * @brief extractModeMessage - extracts the data needed for a MODE message from
      *        a NameValuePair list of a tlog HEARTBEAT message and stores it in the datamodel.
      * @param NameValuePairList - input data of a tlog HEARTBEAT message

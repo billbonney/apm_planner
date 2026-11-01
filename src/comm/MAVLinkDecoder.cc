@@ -48,7 +48,9 @@ MAVLinkDecoder::MAVLinkDecoder(QObject *parent):
     QLOG_DEBUG() << "Create MAVLinkDecoder: " << this;
 
     // copy message description into hashmap for fast access
-    QVector<mavlink_message_info_t> mavlinkMsg = MAVLINK_MESSAGE_INFO;
+    // static: the table is large enough to overflow the small stack of a worker thread
+    // (e.g. AP2DataPlotThread creating a TlogParser), so it must not live on the stack
+    static const mavlink_message_info_t mavlinkMsg[] = MAVLINK_MESSAGE_INFO;
     for(const auto &typeInfo : mavlinkMsg)
     {
         if(!messageInfo.contains(typeInfo.msgid))

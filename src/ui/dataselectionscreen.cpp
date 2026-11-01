@@ -89,7 +89,7 @@ void DataSelectionScreen::addItem(QString name)
             return;
         }
 
-        QList<QTreeWidgetItem*> findlist = ui.treeWidget->findItems(groupname, Qt::MatchContains);
+        QList<QTreeWidgetItem*> findlist = ui.treeWidget->findItems(groupname, Qt::MatchExactly);
         if (findlist.size() > 0)
         {
             GraphTreeWidgetItem *child = new GraphTreeWidgetItem(QStringList() << shortname);
@@ -125,7 +125,7 @@ void DataSelectionScreen::addItems(const QMap<QString, QStringList> &fmtMap)
             return;
         }
 
-        QList<QTreeWidgetItem*> findlist = ui.treeWidget->findItems(parts[0], Qt::MatchContains);   // is this group already in tree?
+        QList<QTreeWidgetItem*> findlist = ui.treeWidget->findItems(parts[0], Qt::MatchExactly);   // is this group already in tree?
         if (findlist.size() > 0)
         {
             pParentItem = findlist[0];   // is already there

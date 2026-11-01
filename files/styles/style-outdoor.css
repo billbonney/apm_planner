@@ -88,6 +88,20 @@ QCheckBox::indicator:checked:pressed {
 	background-color: #AAAAAA;
 }
 
+/* checkboxes inside item views (e.g. the Graph signal tree) need their own rules,
+   otherwise they are not drawn when a style sheet is active */
+QTreeView::indicator {
+	border: 1px solid #111111;
+	border-radius: 1px;
+	width: 10px;
+	height: 10px;
+}
+
+QTreeView::indicator:checked {
+	background-color: #49c70f;
+	image: url(:files/images/checkmark_white.svg);
+}
+
 /* QCheckBox::indicator:indeterminate:hover {
 image: url(:/files/images/checkbox_indeterminate_hover.png);
 }

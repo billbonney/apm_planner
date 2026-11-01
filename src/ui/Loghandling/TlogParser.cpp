@@ -136,15 +136,21 @@ AP2DataPlotStatus TlogParser::parse(QFile &logfile)
                                 QLOG_DEBUG() << "MavLink SysID Changed: " << mavlinkMessage.sysid;
                                 currentSysID = mavlinkMessage.sysid;
                             }
-                            // extract mode message from tlog data
-                            if(!extractModeMessage(NameValuePairList))
+                            // Other ground stations (e.g. sysid 207 or 241) and non-vehicle components
+                            // also send heartbeats. Their custom_mode is unrelated to the vehicle's
+                            // flight mode, so they must not generate MODE messages or set the mav type.
+                            if(isVehicleHeartbeat(NameValuePairList))
                             {
-                                return m_logLoadingState;
-                            }
-                            // detect mav type
-                            if(m_loadedLogType == MAV_TYPE_GENERIC)
-                            {
-                                detectMavType(NameValuePairList);
+                                // extract mode message from tlog data
+                                if(!extractModeMessage(NameValuePairList))
+                                {
+                                    return m_logLoadingState;
+                                }
+                                // detect mav type
+                                if(m_loadedLogType == MAV_TYPE_GENERIC)
+                                {
+                                    detectMavType(NameValuePairList);
+                                }
                             }
                         }
                         // Special message handling - Statustext
@@ -413,6 +419,22 @@ void TlogParser::newTextValue(int uasId, int componentId, int severity, const QS
             mp_ReceiveData->append(NameValuePair("text", text.mid(index)));
         }
     }
+}
+
+bool TlogParser::isVehicleHeartbeat(const QList<NameValuePair> &NameValuePairList)
+{
+    for (const NameValuePair &pair : NameValuePairList)
+    {
+        if (pair.first == "type")
+        {
+            const int type = pair.second.toInt();
+            // GCS, onboard controllers, gimbals, cameras etc. are not the flying vehicle
+            return (type != MAV_TYPE_GCS) && (type != MAV_TYPE_ONBOARD_CONTROLLER)
+                    && (type != MAV_TYPE_GIMBAL) && (type != MAV_TYPE_ADSB)
+                    && (type != MAV_TYPE_CAMERA);
+        }
+    }
+    return true; // no type information - keep previous behaviour
 }
 
 bool TlogParser::extractModeMessage(const QList<NameValuePair> &NameValuePairList)
