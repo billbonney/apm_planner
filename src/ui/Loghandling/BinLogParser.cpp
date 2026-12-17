@@ -30,6 +30,18 @@ This file is part of the APM_PLANNER project
 #include "BinLogParser.h"
 #include "logging.h"
 
+// Convert a fixed-width, NUL-padded FMT field (name/format/labels) to QString.
+// The Qt5 QByteArray->QString conversion stopped at the first NUL byte, while Qt6
+// keeps them. Since binDescriptor::isValid() compares m_format.size() with
+// m_labels.size(), keeping the NUL padding made every message with fewer than 16
+// fields look corrupt on Qt6. Truncating explicitly keeps parsing identical on
+// all Qt versions.
+static QString fmtFieldToString(const QByteArray &field)
+{
+    const int len = field.indexOf('\0');
+    return QString::fromLatin1(field.constData(), len >= 0 ? len : field.size());
+}
+
 bool BinLogParser::binDescriptor::isValid() const
 {
     // Special handling for FMT messages as they are corrupt in some logs. This is not a real
@@ -216,11 +228,11 @@ bool BinLogParser::parseFMTMessage(binDescriptor &desc)
         return false;   // do not have enough data to parse the packet
     }
 
-    desc.m_name = m_dataBlock.mid(m_dataPos, s_FMTNameSize);
+    desc.m_name = fmtFieldToString(m_dataBlock.mid(m_dataPos, s_FMTNameSize));
     m_dataPos += s_FMTNameSize;
-    desc.m_format = m_dataBlock.mid(m_dataPos, s_FMTFormatSize);
+    desc.m_format = fmtFieldToString(m_dataBlock.mid(m_dataPos, s_FMTFormatSize));
     m_dataPos += s_FMTFormatSize;
-    QString tmpStr = m_dataBlock.mid(m_dataPos, s_FMTLabelsSize);
+    QString tmpStr = fmtFieldToString(m_dataBlock.mid(m_dataPos, s_FMTLabelsSize));
     if(tmpStr.size() > 0)
     {
         desc.m_labels = tmpStr.split(",");
