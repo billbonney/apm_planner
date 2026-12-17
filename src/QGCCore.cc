@@ -75,6 +75,10 @@ QGCCore::QGCCore(int &argc, char* argv[]) : QApplication(argc, argv)
     this->setApplicationVersion(QGC_APPLICATION_VERSION);
     this->setOrganizationName(QLatin1String("ardupilot"));
     this->setOrganizationDomain("org.ardupilot");
+    // Keep the Wayland app-id equal to the installed desktop file id (apmplanner2.desktop),
+    // otherwise the shell derives "ardupilot.org.<binary>" from the org domain and finds no
+    // matching desktop file, so running windows get the generic fallback icon.
+    this->setDesktopFileName("apmplanner2");
 
     m_mouseWheelFilter = new QGCMouseWheelEventFilter(this);
 
