@@ -34,6 +34,7 @@ This file is part of the QGROUNDCONTROL project
 #include "configuration.h"
 #include "QGC.h"
 #include "MainWindow.h"
+#include "AP2DataPlot2D.h"
 #include "GAudioOutput.h"
 
 #ifdef OPAL_RT
@@ -43,6 +44,8 @@ This file is part of the QGROUNDCONTROL project
 #include "MAVLinkSimulationLink.h"
 
 #include <QFile>
+#include <QFileInfo>
+#include <QTimer>
 #include <QFlags>
 #include <QThread>
 #include <QSplashScreen>
@@ -196,6 +199,33 @@ void QGCCore::initialize()
     if (upgraded) mainWindow->showInfoMessage(tr("Default Settings Loaded"),
                                               tr("APM Planner has been upgraded from version %1 to version %2. Some of your user preferences have been reset to defaults for safety reasons. Please adjust them where needed.").arg(lastApplicationVersion).arg(QGC_APPLICATION_VERSION));
 
+    // Open log files given on the command line (e.g. file manager "Open with apmplanner2").
+    // Deferred into the event loop: creating the log windows before exec() starts
+    // makes the X11 loading progress dialog cancel immediately.
+    const QStringList cmdLineArgs = arguments();
+    QStringList logFiles;
+    for (int i = 1; i < cmdLineArgs.size(); ++i) {
+        const QString &arg = cmdLineArgs.at(i);
+        const QString lowerArg = arg.toLower();
+        if (lowerArg.endsWith(".bin") || lowerArg.endsWith(".tlog") || lowerArg.endsWith(".log")) {
+            if (QFileInfo(arg).isFile())
+                logFiles.append(arg);
+            else
+                QLOG_WARN() << "Ignoring invalid command line log file:" << arg;
+        }
+    }
+    if (!logFiles.isEmpty()) {
+        QTimer::singleShot(0, mainWindow, [this, logFiles]() {
+            mainWindow->loadEngineerView();
+            AP2DataPlot2D *plot = mainWindow->findChild<AP2DataPlot2D*>();
+            if (!plot) {
+                QLOG_WARN() << "No data plot window found for command line log files";
+                return;
+            }
+            for (const QString &file : logFiles)
+                plot->loadLogFile(file);
+        });
+    }
 }
 
 /**
