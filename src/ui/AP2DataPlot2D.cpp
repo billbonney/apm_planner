@@ -616,23 +616,21 @@ void AP2DataPlot2D::loadButtonClicked()
     dialog.setAcceptMode(QFileDialog::AcceptOpen);
 
     if(dialog.exec())
-    {
-        QString result;
-        QString selectedFileName = dialog.selectedFiles().first();
-
-        LogAnalysis *pAnalyze = new LogAnalysis(nullptr);
-        m_childGraphList.append(pAnalyze);
-        connect(pAnalyze, SIGNAL(destroyed(QObject*)), this, SLOT(childGraphDestroyed(QObject*)));
-        pAnalyze->setAttribute(Qt::WA_DeleteOnClose, true);
-        pAnalyze->show();
-        pAnalyze->activateWindow();
-        pAnalyze->raise();
-        pAnalyze->loadLog(selectedFileName);
-    }
+        loadLogFile(dialog.selectedFiles().first());
     else
-    {
         QLOG_DEBUG() << "Loading logfile cancelled";
-    }
+}
+
+void AP2DataPlot2D::loadLogFile(const QString &fileName)
+{
+    LogAnalysis *pAnalyze = new LogAnalysis(nullptr);
+    m_childGraphList.append(pAnalyze);
+    connect(pAnalyze, SIGNAL(destroyed(QObject*)), this, SLOT(childGraphDestroyed(QObject*)));
+    pAnalyze->setAttribute(Qt::WA_DeleteOnClose, true);
+    pAnalyze->show();
+    pAnalyze->activateWindow();
+    pAnalyze->raise();
+    pAnalyze->loadLog(fileName);
 }
 
 AP2DataPlot2D::~AP2DataPlot2D()

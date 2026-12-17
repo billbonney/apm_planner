@@ -59,6 +59,9 @@ public:
     explicit AP2DataPlot2D(QWidget *parent = nullptr);
     ~AP2DataPlot2D() override;
 
+    // Load a log file into a new graph window (also used for files given on the command line)
+    void loadLogFile(const QString &fileName);
+
 public slots:
     void showLogDownloadDialog();
     void closeLogDownloadDialog();
