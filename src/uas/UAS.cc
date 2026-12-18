@@ -1016,9 +1016,11 @@ void UAS::receiveMessage(LinkInterface* link, mavlink_message_t message)
             mavlink_param_value_t rawValue;
             mavlink_msg_param_value_decode(&message, &rawValue);
             QByteArray bytes(rawValue.param_id, MAVLINK_MSG_PARAM_VALUE_FIELD_PARAM_ID_LEN);
-            // Construct a string stopping at the first NUL (0) character, else copy the whole
-            // byte array (max MAVLINK_MSG_PARAM_VALUE_FIELD_PARAM_ID_LEN, so safe)
-            QString parameterName(bytes);
+            // Build from the C string so the name stops at the first NUL. param_id is a
+            // fixed 16-byte buffer the firmware NUL-pads; QString(const QByteArray&) keeps
+            // the padding, and Qt6 renders the embedded NULs as .notdef boxes (which also
+            // broke the metadata lookups keyed by the clean name).
+            QString parameterName = QString::fromUtf8(bytes.constData());
             mavlink_param_union_t paramVal;
             paramVal.param_float = rawValue.param_value;
             paramVal.type = rawValue.param_type;
