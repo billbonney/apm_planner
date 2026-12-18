@@ -193,7 +193,10 @@ void ArduPilotMegaMAV::receiveMessage(LinkInterface* link, mavlink_message_t mes
             mavlink_msg_statustext_get_text(&message, b.data());
             // Ensure NUL-termination
             b[b.length()-1] = '\0';
-            QString messageText = QString(b);
+            // Build from the C string so it stops at the first NUL: the STATUSTEXT field
+            // is a fixed buffer the firmware NUL-pads, and Qt6 renders the embedded NULs
+            // kept by QString(const QByteArray&) as .notdef boxes
+            QString messageText = QString::fromUtf8(b.constData());
             int severity = mavlink_msg_statustext_get_severity(&message);
             QLOG_INFO() << "STATUS TEXT:" << severity << ":" << messageText;
 

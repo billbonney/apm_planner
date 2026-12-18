@@ -828,7 +828,9 @@ void MAVLinkSimulationLink::writeBytes(const char* data, qint64 size)
                 mavlink_param_request_read_t read;
                 mavlink_msg_param_request_read_decode(&msg, &read);
                 QByteArray bytes((char*)read.param_id, MAVLINK_MSG_PARAM_REQUEST_READ_FIELD_PARAM_ID_LEN);
-                QString key = QString(bytes);
+                // Stop at the first NUL: param_id is NUL-padded and Qt6 renders the
+                // padding kept by QString(const QByteArray&) as .notdef boxes
+                QString key = QString::fromUtf8(bytes.constData());
                 if (onboardParams.contains(key))
                 {
                     float paramValue = onboardParams.value(key);
